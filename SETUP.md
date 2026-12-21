@@ -1,6 +1,13 @@
 # Setup guide: GTM Engineer Bot (13-agent Account Engine)
 
-This guide takes a fresh clone to a running engine in demo mode, then explains how to move to live mode safely. Allow about 30 to 45 minutes.
+## Option A: One-paste Grok Bot auto-setup (recommended)
+Open [BOOTSTRAP_PROMPT.md](BOOTSTRAP_PROMPT.md), copy the prompt block and paste it into your Grok Bot. It does steps 2 to 10 below for you, in demo mode, with every routine created **paused**, and reports back the new Google Sheet link and the 13 bots.
+
+## One-paste Supabase backend (optional)
+In Supabase, open **SQL Editor**, paste [supabase/schema.sql](supabase/schema.sql) and click **Run**. See [supabase/README.md](supabase/README.md). The engine works without Supabase.
+
+## Option B: Manual setup
+The steps below take a fresh clone to a running engine in demo mode, then explain how to move to live mode safely. Allow about 30 to 45 minutes.
 
 ## 1. Prerequisites
 - **Python 3.9 or newer** (`python3 --version`). The engine uses the standard library only.
@@ -62,6 +69,8 @@ Create a Google Sheet named "Account engine record" with one tab per CSV in `eng
 Tab names must match exactly; bots find tabs by name. Freeze row 1 and share the sheet with nobody by default. Column meanings: [engine/record/COLUMNS.md](engine/record/COLUMNS.md). Layout: [docs/sheet-tabs.md](docs/sheet-tabs.md).
 
 ## 5. The database (optional)
+Fastest: paste [supabase/schema.sql](supabase/schema.sql) into the Supabase SQL Editor and click Run. It creates every table and view below (see [supabase/README.md](supabase/README.md)).
+
 The outreach layer reads and writes these tables (column lists as used on 18 Dec):
 - `engine_companies`: exported companies (pursue or watch).
 - `engine_people`: exported people, with `sample`, `tz`, `send_window`.

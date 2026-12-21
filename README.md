@@ -2,7 +2,7 @@
 
 A plug-and-play, multi-agent account-based marketing (ABM) engine. A **brief** for any product goes in; checked target companies, their people, draft outreach, account collaterals and a weekly learning summary come out. Bots do the research steps, Python code does every exact check, and one Google Sheet is the record. Built on 18 December 2026.
 
-> Clone it, run `bash setup.sh`, create the 13 bots from `agents/`, and start in **demo mode** (made-up sample people only). Full guide: [SETUP.md](SETUP.md).
+> Fastest: paste the prompt in [BOOTSTRAP_PROMPT.md](BOOTSTRAP_PROMPT.md) into your Grok Bot. Or clone it, run `bash setup.sh`, create the 13 bots from `agents/`, and start in **demo mode** (made-up sample people only). Full guide: [SETUP.md](SETUP.md).
 
 ## Architecture
 
@@ -68,6 +68,13 @@ Machine-readable manifest: [agents/roster.json](agents/roster.json).
 
 ## Quickstart
 
+### Option A: One-paste Grok Bot auto-setup (recommended)
+Open [BOOTSTRAP_PROMPT.md](BOOTSTRAP_PROMPT.md), copy the prompt block, and paste it into your Grok Bot. It reads this repo, runs `bash setup.sh` (expects `12 of 12 passed`), checks your connectors, creates the Google Sheet "Account Engine (demo)" with every tab, saves the 13 skills, creates the 13 agents with demo guardrails, creates their 13 routines **paused**, and runs a demo smoke test. It finishes by reporting the sheet link and the 13 bots.
+
+### One-paste Supabase backend (optional)
+In your Supabase project, open **SQL Editor**, paste [supabase/schema.sql](supabase/schema.sql) and click **Run**. It creates the engine tables and views and is safe to run again. Details: [supabase/README.md](supabase/README.md).
+
+### Option B: Manual setup
 ```bash
 git clone https://github.com/jangAshish/GTM-engineer-bot.git
 cd GTM-engineer-bot
@@ -81,6 +88,7 @@ bash setup.sh
 ```
 .
 ├── README.md                 this overview
+├── BOOTSTRAP_PROMPT.md       one-paste Grok Bot auto-setup prompt
 ├── SETUP.md                  detailed plug-and-play setup guide
 ├── setup.sh                  bootstrap + self-test
 ├── .env.example              environment variables (placeholders only)
@@ -99,6 +107,7 @@ bash setup.sh
 ├── skills/<skill>/SKILL.md   the 13 Account Engine skills, ready to install
 ├── briefs/                   example brief (md + json) and brief schema
 ├── collaterals/TEMPLATE.md   account collateral, landing page, ad and calling brief template
+├── supabase/                 schema.sql (one-paste backend) and README.md
 └── docs/                     original setup notes, bot instructions and sheet tab layout
 ```
 
