@@ -16,7 +16,7 @@ This guide takes a fresh clone to a running engine in demo mode, then explains h
 ```bash
 git clone https://github.com/jangAshish/GTM-engineer-bot.git
 cd GTM-engineer-bot
-./setup.sh
+bash setup.sh
 ```
 `setup.sh`:
 1. checks Python 3.9+,

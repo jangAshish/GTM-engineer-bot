@@ -2,7 +2,7 @@
 
 A plug-and-play, multi-agent account-based marketing (ABM) engine. A **brief** for any product goes in; checked target companies, their people, draft outreach, account collaterals and a weekly learning summary come out. Bots do the research steps, Python code does every exact check, and one Google Sheet is the record. Built on 18 December 2026.
 
-> Clone it, run `./setup.sh`, create the 13 bots from `agents/`, and start in **demo mode** (made-up sample people only). Full guide: [SETUP.md](SETUP.md).
+> Clone it, run `bash setup.sh`, create the 13 bots from `agents/`, and start in **demo mode** (made-up sample people only). Full guide: [SETUP.md](SETUP.md).
 
 ## Architecture
 
