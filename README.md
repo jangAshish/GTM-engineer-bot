@@ -71,7 +71,7 @@ Machine-readable manifest: [agents/roster.json](agents/roster.json).
 ```bash
 git clone https://github.com/jangAshish/GTM-engineer-bot.git
 cd GTM-engineer-bot
-./setup.sh
+bash setup.sh
 ```
 
 `setup.sh` checks Python 3.9+, creates `.venv`, copies `.env.example` to `.env` if missing, creates working folders, copies the example database map, and runs the engine self-test (`12 of 12 passed`). Then follow [SETUP.md](SETUP.md) to create the sheet, the 13 bots, their skills and routines.
