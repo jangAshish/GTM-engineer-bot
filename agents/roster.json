@@ -1,0 +1,400 @@
+{
+  "engine": "GTM Account Engine (13 agents)",
+  "built": "2026-12-18",
+  "timezone": "Asia/Calcutta",
+  "placeholders": {
+    "sheet": "<YOUR_GOOGLE_SHEET_LINK>",
+    "sheet_id": "<YOUR_GOOGLE_SHEET_ID>"
+  },
+  "agents": [
+    {
+      "order": 1,
+      "name": "Conductor",
+      "spec": "agents/01-conductor.md",
+      "role": "Runs the engine. Starts briefs, ticks the work queue, runs the code steps, and pushes finished exports to the database.",
+      "routine": {
+        "name": "Conductor weekday tick",
+        "id": "conductor-weekday-tick",
+        "schedule": "CRON_TZ=Asia/Calcutta */15 * * * 1-5",
+        "human": "every 15 minutes, Monday to Friday (Asia/Calcutta)"
+      },
+      "routine_instruction": "Do one tick with the conductor skill, for every open brief. Reply with its one line per brief and nothing else. Post nothing anywhere.",
+      "skills": [
+        "conductor",
+        "checker (fallback only)"
+      ],
+      "inputs": [
+        "A brief: a `brief:` message, a file in engine/briefs/, or an attached brief file",
+        "Tabs Brief, Steps, Candidates, Companies, People, Log"
+      ],
+      "outputs": [
+        "One row in tab Brief per brief",
+        "New rows in tab Steps",
+        "Results of code steps (dedupe, relationship, check, verdict, listcheck, export)",
+        "The three Export tabs",
+        "One Log line per brief per tick",
+        "Pushed rows in the database (only if SUPABASE_URL is set)"
+      ],
+      "guardrails": [
+        "Never decides a verdict itself; engine_checks.py decides.",
+        "Never contacts anyone, posts outside #engine-sandbox, or opens linkedin.com.",
+        "Never writes keys, the salt, passwords or CRM data anywhere."
+      ]
+    },
+    {
+      "order": 2,
+      "name": "Researcher",
+      "spec": "agents/02-researcher.md",
+      "role": "Does the research steps: plan, find, resolve, gate, need, redteam. Finds firms and checks them against the brief.",
+      "routine": {
+        "name": "Account engine research poll",
+        "id": "account-engine-research-poll",
+        "schedule": "@every 30m",
+        "human": "every 30 minutes"
+      },
+      "routine_instruction": "Work your steps, exactly as your instructions say: claim up to 10 todo steps of types plan, find, resolve, gate, need, redteam, oldest first. Reply in one line: done, failed, left.",
+      "skills": [
+        "plan",
+        "find",
+        "resolve",
+        "gate",
+        "need",
+        "redteam"
+      ],
+      "inputs": [
+        "Tab Steps: rows with status todo and type plan, find, resolve, gate, need or redteam",
+        "The brief (tab Brief)"
+      ],
+      "outputs": [
+        "The answer cell of each step (JSON in the skill's exact shape)",
+        "status done/failed, done_at",
+        "A Log line for failures"
+      ],
+      "guardrails": [
+        "Public pages only; never logs in.",
+        "Never invents firms, pages or quotes.",
+        "Claims a step and re-reads it before working, so two researchers never do the same row."
+      ]
+    },
+    {
+      "order": 3,
+      "name": "Researcher 2",
+      "spec": "agents/03-researcher-2.md",
+      "role": "A second research worker with the same steps as Researcher (plan, find, resolve, gate, need, redteam), so research runs in parallel.",
+      "routine": {
+        "name": "Account Engine research queue",
+        "id": "account-engine-research-queue",
+        "schedule": "@every 30m",
+        "human": "every 30 minutes"
+      },
+      "routine_instruction": "Work your steps, exactly as your instructions say: claim up to 10 todo steps of types plan, find, resolve, gate, need, redteam, oldest first. Reply in one line: done, failed, left.",
+      "skills": [
+        "plan",
+        "find",
+        "resolve",
+        "gate",
+        "need",
+        "redteam"
+      ],
+      "inputs": [
+        "Tab Steps: rows with status todo and type plan, find, resolve, gate, need or redteam"
+      ],
+      "outputs": [
+        "The answer cell of each step",
+        "status done/failed, done_at",
+        "A Log line for failures"
+      ],
+      "guardrails": [
+        "Same as Researcher.",
+        "Goes on only if the re-read row still shows claimed_by \"Researcher 2\"."
+      ]
+    },
+    {
+      "order": 4,
+      "name": "Social tracker",
+      "spec": "agents/04-social-tracker.md",
+      "role": "Watches public social posts, news and hiring signals. Known accounts route to Signals router; new matching firms become fresh candidates.",
+      "routine": {
+        "name": "Social signal scan",
+        "id": "social-signal-scan",
+        "schedule": "CRON_TZ=Asia/Calcutta 0,30 9-18 * * 1-5",
+        "human": "at :00 and :30 past each hour from 09:00 to 18:30, Monday to Friday (Asia/Calcutta)"
+      },
+      "routine_instruction": "Do one social signal scan as your instructions say. Reply in one line: signals found, known accounts routed, new candidates added.",
+      "skills": [
+        "find (search and quote rules)",
+        "need (signal and date rules)"
+      ],
+      "inputs": [
+        "The brief's kinds, signals and regions (tab Brief)",
+        "Known accounts (tab Companies / database engine_companies)",
+        "Public web, news, job posts and public social posts"
+      ],
+      "outputs": [
+        "Dated signals for known accounts, handed to Signals router",
+        "New matching firms added as candidates for the Conductor",
+        "A short scan summary"
+      ],
+      "guardrails": [
+        "No logins; public pages only.",
+        "Never posts or interacts on social platforms.",
+        "Every signal needs a dated public page and an exact quote."
+      ]
+    },
+    {
+      "order": 5,
+      "name": "Enricher",
+      "spec": "agents/05-enricher.md",
+      "role": "Does the people steps: people, profile, fact, note. Finds people at pursued firms and drafts their notes.",
+      "routine": {
+        "name": "Enricher account engine queue",
+        "id": "enricher-account-engine-queue",
+        "schedule": "@every 15m",
+        "human": "every 15 minutes"
+      },
+      "routine_instruction": "Work your steps, exactly as your instructions say: claim up to 10 todo steps of types people, profile, fact, note, oldest first. Reply in one line: done, failed, left.",
+      "skills": [
+        "people",
+        "profile",
+        "fact",
+        "note",
+        "send-windows"
+      ],
+      "inputs": [
+        "Tab Steps: rows with status todo and type people, profile, fact or note",
+        "The brief's demo_mode, decision_maker_titles and user_titles"
+      ],
+      "outputs": [
+        "The answer cell of each step",
+        "Rows in tab People (with the draft note and send window)",
+        "A Log line for failures"
+      ],
+      "guardrails": [
+        "Demo mode: made-up people only, marked (sample).",
+        "Notes are drafts; nothing is sent.",
+        "No email lookups without approval."
+      ]
+    },
+    {
+      "order": 6,
+      "name": "Validator",
+      "spec": "agents/06-validator.md",
+      "role": "Checks every research and enrichment round both ways before anything moves on. No company gets in without all its checks.",
+      "routine": {
+        "name": "Validate research and enrichment rounds",
+        "id": "validate-research-and-enrichment-rounds",
+        "schedule": "@every 15m",
+        "human": "every 15 minutes"
+      },
+      "routine_instruction": "Validate the latest research and enrichment round for every open brief, exactly as your instructions say. Reply with the counts only.",
+      "skills": [
+        "conductor (code steps)",
+        "checker (what each check means)"
+      ],
+      "inputs": [
+        "The run folder tmp/<brief_id> saved from the sheet tabs",
+        "Tabs Steps, Companies, People"
+      ],
+      "outputs": [
+        "Validator result: passed, watch (with reason), retry, or back to the queue",
+        "Log counts"
+      ],
+      "guardrails": [
+        "Never overrides the script's result.",
+        "Never lets an unchecked company through."
+      ]
+    },
+    {
+      "order": 7,
+      "name": "Outreacher",
+      "spec": "agents/07-outreacher.md",
+      "role": "Reads the approved outreach queue (engine_ready) and does only the named next step. Records each touch and obeys recorded or refused.",
+      "routine": {
+        "name": "Process engine_ready sample outreach",
+        "id": "process-engine-ready-sample-outreach",
+        "schedule": "@every 15m",
+        "human": "every 15 minutes"
+      },
+      "routine_instruction": "Process approved engine_ready sample rows as your instructions say: drafts only for sample people. Reply with counts: drafts, recorded, refused.",
+      "skills": [
+        "note",
+        "send-windows"
+      ],
+      "inputs": [
+        "Database view/table engine_ready (person, next_kind, next_channel, draft_text, rule_verdict, send_window, sample)",
+        "engine_touches (history)"
+      ],
+      "outputs": [
+        "engine_touches rows: one per touch, with recorded or refused and the rule",
+        "Outlook drafts for sample people"
+      ],
+      "guardrails": [
+        "Sample people: drafts only, never sends.",
+        "No real buyer contacted without explicit approval.",
+        "Obeys recorded/refused from the rules engine."
+      ]
+    },
+    {
+      "order": 8,
+      "name": "Simulated prospect",
+      "spec": "agents/08-simulated-prospect.md",
+      "role": "Demo only, kept apart from the Outreacher. Plays accepts, replies and meetings for sample people so the whole loop can be shown.",
+      "routine": {
+        "name": "Simulate sample prospect responses",
+        "id": "simulate-sample-prospect-responses",
+        "schedule": "@every 15m",
+        "human": "every 15 minutes"
+      },
+      "routine_instruction": "Simulate responses for sample people only, as your instructions say. Reply with counts of simulated accepts, replies and meetings.",
+      "skills": [],
+      "inputs": [
+        "engine_touches (sample touches recorded by the Outreacher)",
+        "engine_ready"
+      ],
+      "outputs": [
+        "engine_touches rows for simulated accepts, replies or meetings, marked as simulated"
+      ],
+      "guardrails": [
+        "Sample people only.",
+        "Never contacts anyone.",
+        "Every simulated row is marked as simulated."
+      ]
+    },
+    {
+      "order": 9,
+      "name": "Signals router",
+      "spec": "agents/09-signals-router.md",
+      "role": "Routes a reply, accept or visit from a known account to the right person (owner, then partner, then SDR), with context and an opener.",
+      "routine": {
+        "name": "Route Account Engine signals",
+        "id": "route-account-engine-signals",
+        "schedule": "@every 15m",
+        "human": "every 15 minutes"
+      },
+      "routine_instruction": "Route new known-account signals as your instructions say. Reply with the number routed.",
+      "skills": [],
+      "inputs": [
+        "engine_touches (accepts, replies)",
+        "Social tracker signals for known accounts",
+        "Account owners"
+      ],
+      "outputs": [
+        "A routing message in the sheet chat (no Slack in the original setup): account, signal, who gets it, context, suggested opener"
+      ],
+      "guardrails": [
+        "Internal messages only.",
+        "Never contacts prospects."
+      ]
+    },
+    {
+      "order": 10,
+      "name": "Inbound desk",
+      "spec": "agents/10-inbound-desk.md",
+      "role": "Takes inbound rows (website leads, event lists, webinar sign-ups), checks the firm against the brief and Step Zero, and hands fits to the Conductor as candidates.",
+      "routine": {
+        "name": "Inbound leads check",
+        "id": "inbound-leads-check",
+        "schedule": "@every 15m",
+        "human": "every 15 minutes"
+      },
+      "routine_instruction": "Check new inbound rows as your instructions say. Reply with counts: read, fits, handed over.",
+      "skills": [
+        "resolve",
+        "gate"
+      ],
+      "inputs": [
+        "Inbound rows (sample rows in the demo)",
+        "Tab Brief",
+        "Tab Step Zero"
+      ],
+      "outputs": [
+        "Fitting firms added to tab Candidates",
+        "A Log line per batch"
+      ],
+      "guardrails": [
+        "Sample rows only in demo mode.",
+        "Never replies to inbound leads."
+      ]
+    },
+    {
+      "order": 11,
+      "name": "Collateral desk",
+      "spec": "agents/11-collateral-desk.md",
+      "role": "One master campaign in, a version for each kind of firm out, plus custom account collaterals and landing-page copy aligned to each firm's sourced claims. Solves \"one campaign, 30 industries\".",
+      "routine": {
+        "name": "Account Engine collateral generation",
+        "id": "account-engine-collateral-generation",
+        "schedule": "@every 15m",
+        "human": "every 15 minutes"
+      },
+      "routine_instruction": "Generate collateral for pursued accounts without it, as your instructions say. Reply with the files written.",
+      "skills": [],
+      "inputs": [
+        "The master campaign / brief",
+        "Pursued accounts and their sourced claims (engine_claims, engine_ready)"
+      ],
+      "outputs": [
+        "Per-kind campaign versions",
+        "Account one-pagers and landing-page (give page) copy",
+        "Guardrail review notes"
+      ],
+      "guardrails": [
+        "Drafts only; never publishes.",
+        "Every account claim sourced; approved product claims only."
+      ]
+    },
+    {
+      "order": 12,
+      "name": "Brief desk",
+      "spec": "agents/12-brief-desk.md",
+      "role": "Turns a request into a campaign brief, first-draft ad/outreach/calling copy, and a layout spec in the brand rules. Solves \"brief to first draft in an hour\".",
+      "routine": {
+        "name": "Account Engine brief check",
+        "id": "account-engine-brief-check",
+        "schedule": "@every 15m",
+        "human": "every 15 minutes"
+      },
+      "routine_instruction": "Check for new campaign requests and draft briefs and first-draft copy, as your instructions say. Reply with what you drafted.",
+      "skills": [
+        "plan (brief fields)"
+      ],
+      "inputs": [
+        "New campaign requests",
+        "briefs/brief-schema.md"
+      ],
+      "outputs": [
+        "A brief JSON in engine/briefs/ (draft)",
+        "First-draft ad, outreach and calling copy",
+        "A layout spec"
+      ],
+      "guardrails": [
+        "Drafts only.",
+        "New briefs default to demo mode."
+      ]
+    },
+    {
+      "order": 13,
+      "name": "Learner",
+      "spec": "agents/13-learner.md",
+      "role": "Every Friday, reads engine_touches by reason (claim type) and bet, and writes \"what's working\" for the next brief.",
+      "routine": {
+        "name": "Weekly Account Engine learning summary",
+        "id": "weekly-account-engine-learning-summary",
+        "schedule": "CRON_TZ=Asia/Calcutta 0 17 * * 5",
+        "human": "every Friday at 17:00 (Asia/Calcutta)"
+      },
+      "routine_instruction": "Write this week's Account Engine learning summary, as your instructions say.",
+      "skills": [],
+      "inputs": [
+        "engine_touches",
+        "engine_claims / engine_ready (claim type, bet)"
+      ],
+      "outputs": [
+        "A weekly \"what's working\" summary: by claim type, bet, channel and step, with counts and suggestions for the next brief"
+      ],
+      "guardrails": [
+        "Read-only on the record; suggestions only."
+      ]
+    }
+  ]
+}

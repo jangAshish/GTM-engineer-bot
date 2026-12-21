@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+tmp/
+out/
+engine/tmp/
+engine/out/
+__pycache__/
+*.pyc
+.venv/
+venv/
+real-*.csv
+real-*.md
+*.log
+.DS_Store
