@@ -1,0 +1,29 @@
+{
+  "_how": "Our export columns on the left; Kunj's column names on the right. A blank right side keeps our name. constant adds columns to every row ({run_id} is the run folder's name, {brief_id} the brief's id). on_conflict is Kunj's unique columns, comma separated, in HIS names. quote_hash: true adds quote_hash = the first 8 hex characters of sha1(quote) (sha1(summary) when the file has no quote). drop lists our columns to leave out.",
+  "export-companies": {
+    "table": "",
+    "on_conflict": "",
+    "rename": {"source_id": "", "name": "", "domain": "", "website": "", "linkedin_url": "", "country": "",
+               "description": "", "reason": "", "reason_url": "", "reason_date": "", "checked_verdict": ""},
+    "constant": {"brief_id": "{brief_id}", "run_id": "{run_id}"},
+    "drop": []
+  },
+  "export-people": {
+    "table": "",
+    "on_conflict": "",
+    "rename": {"source_id": "", "company_source_id": "", "full_name": "", "first_name": "", "last_name": "",
+               "title": "", "location": "", "linkedin_url": "", "email": "", "email_status": "",
+               "why_this_person": "", "source_url": ""},
+    "constant": {"brief_id": "{brief_id}", "run_id": "{run_id}"},
+    "drop": []
+  },
+  "export-signals": {
+    "table": "",
+    "on_conflict": "",
+    "rename": {"company_source_id": "", "person_source_id": "", "type": "", "summary": "", "source_url": "",
+               "date": "", "quote": "", "quote_hash": ""},
+    "constant": {"brief_id": "{brief_id}", "run_id": "{run_id}"},
+    "quote_hash": true,
+    "drop": []
+  }
+}

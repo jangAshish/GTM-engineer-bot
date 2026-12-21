@@ -1,0 +1,232 @@
+{
+ "brief_id": "oc-brokers-demo-2026-12-18",
+ "product": "open-cowork",
+ "product_summary": "Open Cowork (by Lyzr): AI coworkers that do a team's repeat work from the company's own knowledge, show their sources, and work inside the rules IT sets. Shipped jobs: a tender or questionnaire answered with sources, with the unsure answers marked \"Needs sign-off\"; a staff question answered from the company handbook, citing the page; a team report that runs on its own every Monday; one good prompt turned into an agent the whole team uses. For insurance brokers whose teams repeat document-heavy work every week.",
+ "kinds": [
+  {
+   "id": "brokers",
+   "label": "Insurance brokers",
+   "describe": "Main business, read in what the firm sells and who pays for it: insurance brokerage, insurance broking, insurance broker. Use the company's own about, services or annual-report pages to verify that insurance broking, reinsurance broking, risk advisory or employee-benefits advice is a principal operating business. Software sold to advisers does not establish this fact. Exclude insurance software and AI platform sellers."
+  }
+ ],
+ "size_min": 200,
+ "size_max": 50000,
+ "regions": [
+  "United Kingdom",
+  "United States"
+ ],
+ "held_industries": [
+  "Public bodies (public administration, municipal government, government administration, central banking, central bank, state it systems, digital public services, statutory health insurance, business register, industrial property rights, local administration, public sector)",
+  "Hospitals and health insurers (healthcare services, hospital, medical care, health insurance)"
+ ],
+ "decision_maker_titles": [
+  "CIO",
+  "Chief AI Officer",
+  "Head of Workplace",
+  "CISO",
+  "Head of Enterprise Architecture",
+  "Chief Information Officer",
+  "AI Officer",
+  "Head of AI",
+  "Chief Technology Officer",
+  "Chief Digital Officer",
+  "Chief Operating Officer",
+  "Head of Operations",
+  "Head of Broking Operations",
+  "Head of Placement",
+  "Head of Claims",
+  "Head of Finance Operations",
+  "Head of Transformation"
+ ],
+ "user_titles": [
+  "Analyst",
+  "Operations employee",
+  "Workflow Operator",
+  "Sales Operations",
+  "Finance Operations",
+  "Claims",
+  "Procurement",
+  "Customer Success"
+ ],
+ "signals": [
+  {
+   "id": "new-cio-or-head-of-ai",
+   "label": "A new CIO, chief AI, data or digital officer, or head of AI, named on a dated page",
+   "fresh_days": 183
+  },
+  {
+   "id": "hiring-post",
+   "label": "A dated job post to build or run AI, automation or knowledge work for the firm's own staff",
+   "fresh_days": 365
+  },
+  {
+   "id": "incident",
+   "label": "A disclosed security incident involving AI or AI agents at the firm, on a dated page",
+   "fresh_days": 365
+  },
+  {
+   "id": "rfp",
+   "label": "A dated public tender or request for proposals for AI for the firm's own staff",
+   "fresh_days": 365
+  },
+  {
+   "id": "announcement",
+   "label": "A dated announcement about AI for the firm's own staff: a rollout, a programme, a policy or a new AI team",
+   "fresh_days": 365
+  }
+ ],
+ "gates": [
+  {
+   "id": "g1",
+   "question": "Operating brokerage or advisory business? Use the company's own about, services or annual-report pages to verify that insurance broking, reinsurance broking, risk advisory or employee-benefits advice is a principal operating business. Software sold to advisers does not establish this fact.",
+   "pass": "yes"
+  },
+  {
+   "id": "g2",
+   "question": "Multiple client-serving businesses or countries? Use the company's own group, annual-report or operating-location pages to verify at least two named client-serving brokerage or advisory businesses, or staffed client-serving operations in at least two countries. A partner directory or claim of worldwide coverage is insufficient. This proves operating complexity, not an AI or permissions problem.",
+   "pass": "yes"
+  },
+  {
+   "id": "g3",
+   "question": "Does the firm SELL an AI assistant, an AI chat workspace or AI agents for the employees of other organisations (like Microsoft 365 Copilot, ChatGPT Enterprise or Glean)? A firm that uses such tools for its own staff is not this.",
+   "pass": "no"
+  },
+  {
+   "id": "g4",
+   "question": "Does the firm SELL search or knowledge retrieval across other organisations' systems?",
+   "pass": "no"
+  },
+  {
+   "id": "g5",
+   "question": "Does the firm train and sell its own foundation models?",
+   "pass": "no"
+  },
+  {
+   "id": "g6",
+   "question": "Is the firm's main business one of these held industries: Public bodies (public administration, municipal government, government administration, central banking, central bank, state it systems, digital public services, statutory health insurance, business register, industrial property rights, local administration, public sector); Hospitals and health insurers (healthcare services, hospital, medical care, health insurance)?",
+   "pass": "no"
+  },
+  {
+   "id": "g7",
+   "question": "Does the firm have its own staffed operations in at least one of: United Kingdom, United States?",
+   "pass": "yes"
+  }
+ ],
+ "needs": [
+  {
+   "id": "n1",
+   "label": "Permission-aware knowledge (requirement): Employee AI must retrieve across company systems while preserving each requesting employee's source permissions before content is returned or sent to a model.",
+   "signals": [
+    "a dated company requirement for ACL-aware, entitlement-aware or permission-trimmed enterprise AI retrieval",
+    "a dated tender requiring employee AI or enterprise search to inherit permissions from SharePoint, Confluence, Salesforce, Google Drive or another named source",
+    "a dated job post for identity propagation, access-control filtering or row-level security in an employee AI or enterprise search programme",
+    "a dated company statement that its current assistant cannot safely search the required sources without widening access"
+   ],
+   "anti": [
+    "enterprise search with no permission requirement",
+    "many repositories with no active employee AI programme",
+    "generic RAG work with no employee identity or source ACL requirement",
+    "a public success story showing the current platform already preserves all required permissions",
+    "The company explicitly states that it is not pursuing employee-facing AI. Failure to find public evidence leaves employee AI status unknown and does not establish absence.",
+    "The company explicitly states that its AI activity is exclusively customer-facing and employee-facing use is out of scope. Finding only customer-facing examples does not establish this.",
+    "The company states that its incumbent satisfies the material deployment, knowledge, governance and workflow requirements in scope.",
+    "The stated requirement is only the lowest-cost general chat assistant, with no company knowledge, workflow, action or control requirement."
+   ]
+  },
+  {
+   "id": "n2",
+   "label": "Action governance (requirement): AI agents or copilots update CRM records, raise tickets, change payments or orders, or send on an employee's behalf, with required approvals, audit trails, scoped permissions or human sign-off",
+   "signals": [
+    "a published AI policy that requires approval or human sign-off before an AI agent changes a CRM record, ticket, payment or order, or sends on an employee's behalf",
+    "a job post that names agent approvals or human-in-the-loop controls for actions in business systems",
+    "a published requirement for audit trails of AI agent actions",
+    "a published requirement for scoped or least-privilege permissions for AI agents"
+   ],
+   "anti": [
+    "customer-facing chatbots",
+    "generic responsible AI statements with no controls on agent actions",
+    "read-only assistants that do not take actions",
+    "The company explicitly states that it is not pursuing employee-facing AI. Failure to find public evidence leaves employee AI status unknown and does not establish absence.",
+    "The company explicitly states that its AI activity is exclusively customer-facing and employee-facing use is out of scope. Finding only customer-facing examples does not establish this.",
+    "The company states that its incumbent satisfies the material deployment, knowledge, governance and workflow requirements in scope.",
+    "The stated requirement is only the lowest-cost general chat assistant, with no company knowledge, workflow, action or control requirement."
+   ]
+  },
+  {
+   "id": "n3",
+   "label": "Governance obligation (requirement): approvals, logging, AI inventory, auditability, risk classification, human oversight, policy enforcement",
+   "signals": [
+    "a hire for AI governance, AI risk or responsible AI",
+    "a published AI usage policy, AI inventory or AI risk classification",
+    "human approval or audit rules for what AI agents may do",
+    "buying controls that check agent actions before they run",
+    "a disclosed AI or AI-agent security incident at the company"
+   ],
+   "anti": [
+    "The company explicitly states that it is not pursuing employee-facing AI. Failure to find public evidence leaves employee AI status unknown and does not establish absence.",
+    "The company explicitly states that its AI activity is exclusively customer-facing and employee-facing use is out of scope. Finding only customer-facing examples does not establish this.",
+    "The company states that its incumbent satisfies the material deployment, knowledge, governance and workflow requirements in scope.",
+    "The stated requirement is only the lowest-cost general chat assistant, with no company knowledge, workflow, action or control requirement."
+   ]
+  },
+  {
+   "id": "n4",
+   "label": "Reusable workflows (adoption): employees turn recurring, multi-step work across business systems into repeatable AI workflows or automations for finance close, claims, onboarding, procurement or sales operations, with dated evidence of the programme",
+   "signals": [
+    "a dated company programme for employees to turn recurring, multi-step work across business systems into repeatable AI workflows",
+    "a dated finance-close, claims, onboarding, procurement or sales-operations programme built as reusable AI workflows or automations",
+    "a dated job post for building or operating repeatable AI workflows across business systems for employees"
+   ],
+   "anti": [
+    "RPA alone with no AI",
+    "one-off pilots with no repeatable programme",
+    "customer-facing automation",
+    "The company explicitly states that it is not pursuing employee-facing AI. Failure to find public evidence leaves employee AI status unknown and does not establish absence.",
+    "The company explicitly states that its AI activity is exclusively customer-facing and employee-facing use is out of scope. Finding only customer-facing examples does not establish this."
+   ]
+  },
+  {
+   "id": "n5",
+   "label": "Knowledge access (adoption): an active enterprise search or knowledge-access initiative or problem",
+   "signals": [
+    "an enterprise search or knowledge-access initiative for employees",
+    "a hire for knowledge management or enterprise search",
+    "staff unable to find company knowledge spread across many tools, said by the company itself"
+   ],
+   "anti": [
+    "merely using many repositories",
+    "The company explicitly states that it is not pursuing employee-facing AI. Failure to find public evidence leaves employee AI status unknown and does not establish absence.",
+    "The company explicitly states that its AI activity is exclusively customer-facing and employee-facing use is out of scope. Finding only customer-facing examples does not establish this."
+   ]
+  },
+  {
+   "id": "n6",
+   "label": "Internal agents (adoption): internal, employee-facing agents that take multi-step actions",
+   "signals": [
+    "internal agents for recurring work: pipeline or deal reviews, renewal prep, support escalation triage, month-end close or variance reports, vendor onboarding, competitor tracking",
+    "a hire to automate internal work with AI in RevOps, finance operations, support operations or IT",
+    "internal agents that act in company tools with an approval step",
+    "hiring AI or ML engineers to build internal assistants or agents, or a named internal AI or agent platform team"
+   ],
+   "anti": [
+    "customer-facing agents: send to Blocks open signals",
+    "The company explicitly states that it is not pursuing employee-facing AI. Failure to find public evidence leaves employee AI status unknown and does not establish absence.",
+    "The company explicitly states that its AI activity is exclusively customer-facing and employee-facing use is out of scope. Finding only customer-facing examples does not establish this."
+   ]
+  }
+ ],
+ "exclusions": {
+  "salt_name": "ENGINE_SALT",
+  "domain_hashes": []
+ },
+ "limits": {
+  "queries": 4,
+  "candidates_per_query": 5,
+  "candidates": 10,
+  "pursue": 3,
+  "people_per_firm": 2
+ },
+ "demo_mode": "yes",
+ "created_at": "2026-12-18T13:32:46+05:30",
+ "step_zero": "sheet"
+}

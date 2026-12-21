@@ -1,0 +1,113 @@
+{
+  "brief_id": "tallyfold-expenses",
+  "product": "tallyfold-expenses",
+  "product_summary": "Tallyfold Expenses (made-up control product): A made-up expense tool, used only to test that the engine writes about whichever product it is given and nothing else. Shipped jobs: receipts matched to card spend automatically, with the missing ones listed for each person; expense approvals routed to the right manager, with the policy rule shown next to each claim; a month-end expense summary for finance, ready on the first working day. For finance teams at firms of 500 to 5,000 staff that chase receipts and approvals by email.",
+  "kinds": [
+    {
+      "id": "professional-services",
+      "label": "Professional services",
+      "describe": "Sells professional services to clients who pay for it, as its main business (read in what the firm sells, not in what it buys)."
+    }
+  ],
+  "size_min": 500,
+  "size_max": 5000,
+  "regions": [],
+  "held_industries": [],
+  "decision_maker_titles": [
+    "CFO",
+    "Head of Finance Operations"
+  ],
+  "user_titles": [
+    "Finance Operations Manager",
+    "Finance Operations Analyst",
+    "Finance Manager"
+  ],
+  "signals": [
+    {
+      "id": "new-buyer",
+      "label": "A new CFO or Head of Finance Operations, named on a dated page",
+      "fresh_days": 183
+    },
+    {
+      "id": "hiring-post",
+      "label": "A dated job post for the team the product serves (Finance Operations Manager, Finance Operations Analyst, Finance Manager)",
+      "fresh_days": 365
+    },
+    {
+      "id": "announcement",
+      "label": "A dated announcement of an acquisition, a merger, a new office or a reorganisation",
+      "fresh_days": 365
+    }
+  ],
+  "gates": [
+    {
+      "id": "g1",
+      "question": "Is professional services the firm's main business, read in what it sells and who pays for it?",
+      "pass": "yes"
+    },
+    {
+      "id": "g2",
+      "question": "Does the firm have its own in-house finance team, rather than buying that work from an outside provider?",
+      "pass": "yes"
+    },
+    {
+      "id": "g3",
+      "question": "Does the firm itself make or sell software or services of the same kind as Tallyfold Expenses, so it is a competitor rather than a possible user?",
+      "pass": "no"
+    }
+  ],
+  "needs": [
+    {
+      "id": "n1",
+      "label": "A job the product does, still done by hand at the firm: receipts matched to card spend automatically, with the missing ones listed for each person",
+      "signals": [
+        "a dated job post that lists this work as a daily duty",
+        "the firm or its staff say this work is slow, manual or error-prone",
+        "a dated project, hire or tender to improve this work"
+      ],
+      "anti": [
+        "the firm says a tool it already uses does this job, and states no gap (a chosen tool parks the firm; a stated gap keeps it open)",
+        "the work is outsourced to another firm"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "A job the product does, still done by hand at the firm: expense approvals routed to the right manager, with the policy rule shown next to each claim",
+      "signals": [
+        "a dated job post that lists this work as a daily duty",
+        "the firm or its staff say this work is slow, manual or error-prone",
+        "a dated project, hire or tender to improve this work"
+      ],
+      "anti": [
+        "the firm says a tool it already uses does this job, and states no gap (a chosen tool parks the firm; a stated gap keeps it open)",
+        "the work is outsourced to another firm"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "A job the product does, still done by hand at the firm: a month-end expense summary for finance, ready on the first working day",
+      "signals": [
+        "a dated job post that lists this work as a daily duty",
+        "the firm or its staff say this work is slow, manual or error-prone",
+        "a dated project, hire or tender to improve this work"
+      ],
+      "anti": [
+        "the firm says a tool it already uses does this job, and states no gap (a chosen tool parks the firm; a stated gap keeps it open)",
+        "the work is outsourced to another firm"
+      ]
+    }
+  ],
+  "exclusions": {
+    "salt_name": "ENGINE_SALT",
+    "domain_hashes": []
+  },
+  "limits": {
+    "queries": 12,
+    "candidates_per_query": 8,
+    "candidates": 30,
+    "pursue": 10,
+    "people_per_firm": 2
+  },
+  "demo_mode": "yes",
+  "created_at": "2026-12-18T13:32:46+05:30"
+}
